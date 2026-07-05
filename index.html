@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 11 Vector Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 { text-align: center; color: #333; }
+        .tab-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            background: #e0e0e0;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .tab-btn.active {
+            background: #007bff;
+            color: white;
+        }
+        .calculator-section { display: none; }
+        .calculator-section.active { display: block; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button.calc-btn {
+            width: 100%;
+            background: #28a745;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 6px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Vector Lab</h1>
+    
+    <!-- Navigation Tabs -->
+    <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab('resultant')">Resultant</button>
+        <button class="tab-btn" onclick="switchTab('river')">River-Boat</button>
+        <button class="tab-btn" onclick="switchTab('rain')">Rain-Man</button>
+    </div>
+
+    <!-- Section 1: Resultant -->
+    <div id="resultant" class="calculator-section active">
+        <h3>Resultant of Two Vectors</h3>
+        <div class="input-group">
+            <label>Magnitude of Vector P:</label>
+            <input type="number" id="p_val" placeholder="e.g. 10">
+        </div>
+        <div class="input-group">
+            <label>Magnitude of Vector Q:</label>
+            <input type="number" id="q_val" placeholder="e.g. 5">
+        </div>
+        <div class="input-group">
+            <label>Angle Alpha (degrees):</label>
+            <input type="number" id="alpha_val" placeholder="e.g. 60">
+        </div>
+        <button class="calc-btn" onclick="calcResultant()">Calculate</button>
+    </div>
+
+    <!-- Section 2: River Boat -->
+    <div id="river" class="calculator-section">
+        <h3>River-Boat Problem</h3>
+        <div class="input-group">
+            <label>Velocity of River (v_r):</label>
+            <input type="number" id="vr_val" placeholder="e.g. 3">
+        </div>
+        <div class="input-group">
+            <label>Velocity of Boat (v_b):</label>
+            <input type="number" id="vb_val" placeholder="e.g. 5">
+        </div>
+        <div class="input-group">
+            <label>Angle with flow (degrees):</label>
+            <input type="number" id="alpha_river" placeholder="e.g. 120">
+        </div>
+        <button class="calc-btn" onclick="calcRiver()">Calculate</button>
+    </div>
+
+    <!-- Section 3: Rain Man -->
+    <div id="rain" class="calculator-section">
+        <h3>Rain-Man Problem</h3>
+        <div class="input-group">
+            <label>Velocity of Rain (v_r):</label>
+            <input type="number" id="v_rain" placeholder="e.g. 4">
+        </div>
+        <div class="input-group">
+            <label>Velocity of Man (v_m):</label>
+            <input type="number" id="v_man" placeholder="e.g. 3">
+        </div>
+        <button class="calc-btn" onclick="calcRain()">Calculate</button>
+    </div>
+
+    <!-- Output Display -->
+    <div id="result" class="result-box"></div>
+</div>
+
+<script>
+    // Tab switching logic
+    function switchTab(tabId) {
+        document.querySelectorAll('.calculator-section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+        document.getElementById('result').style.display = 'none';
+    }
+
+    // Helper Math Functions
+    const degToRad = deg => deg * (Math.PI / 180);
+    const radToDeg = rad => rad * (180 / Math.PI);
+
+    function showResult(htmlContent) {
+        const resBox = document.getElementById('result');
+        resBox.innerHTML = htmlContent;
+        resBox.style.display = 'block';
+    }
+
+    // 1. Resultant Logic
+    function calcResultant() {
+        let P = parseFloat(document.getElementById('p_val').value);
+        let Q = parseFloat(document.getElementById('q_val').value);
+        let alpha = degToRad(parseFloat(document.getElementById('alpha_val').value));
+        
+        if(isNaN(P) || isNaN(Q) || isNaN(alpha)) return alert("Please fill all fields");
+
+        let R = Math.sqrt(P*P + Q*Q + 2*P*Q*Math.cos(alpha));
+        let theta = radToDeg(Math.atan2((Q * Math.sin(alpha)), (P + Q * Math.cos(alpha))));
+
+        showResult(`<strong>Resultant (R):</strong> ${R.toFixed(2)}<br><strong>Angle with P (θ):</strong> ${theta.toFixed(2)}°`);
+    }
+
+    // 2. River Logic
+    function calcRiver() {
+        let vr = parseFloat(document.getElementById('vr_val').value);
+        let vb = parseFloat(document.getElementById('vb_val').value);
+        let alpha = degToRad(parseFloat(document.getElementById('alpha_river').value));
+
+        if(isNaN(vr) || isNaN(vb) || isNaN(alpha)) return alert("Please fill all fields");
+
+        let vx = vr + vb * Math.cos(alpha);
+        let vy = vb * Math.sin(alpha);
+        let v_actual = Math.sqrt(vx*vx + vy*vy);
+
+        if(vy <= 0) {
+            showResult(`The boat will never cross the river.`);
+        } else {
+            showResult(`<strong>Actual Velocity:</strong> ${v_actual.toFixed(2)} m/s<br><strong>Time to cross:</strong> d / ${vy.toFixed(2)} sec<br><strong>Drift:</strong> d * (${vx.toFixed(2)} / ${vy.toFixed(2)}) meters`);
+        }
+    }
+
+    // 3. Rain Logic
+    function calcRain() {
+        let vr = parseFloat(document.getElementById('v_rain').value);
+        let vm = parseFloat(document.getElementById('v_man').value);
+
+        if(isNaN(vr) || isNaN(vm)) return alert("Please fill all fields");
+
+        let v_relative = Math.sqrt(vr*vr + vm*vm);
+        let theta = radToDeg(Math.atan(vm / vr));
+
+        showResult(`<strong>Relative Velocity:</strong> ${v_relative.toFixed(2)} m/s<br><strong>Umbrella Angle:</strong> ${theta.toFixed(2)}° from vertical`);
+    }
+</script>
+</body>
+</html>
